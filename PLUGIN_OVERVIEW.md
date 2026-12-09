@@ -16,7 +16,7 @@ project, a personal one for another, and a switch per thread when you need it.
   conversation, bb asks first, then copies the conversation to the new account
   so it continues where it left off.
 - **Thread Info**: shows each thread's account and where it came from.
-- `bb claude-profiles` commands for the same things.
+- `bb claude-profiles-2` commands for the same things.
 
 ## How it works
 
@@ -35,3 +35,7 @@ login as before.
 Claude Code on each machine that runs threads. Usage and plan checks read a
 config folder's login from its credentials file, or on macOS from the
 Keychain item Claude Code keeps for that folder.
+
+Do not enable it together with the original Claude Profiles (or Claude
+Accounts) plugin: both set each thread's Claude account. Disable the old one
+first; accounts are added again here.

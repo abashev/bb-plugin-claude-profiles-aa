@@ -1,9 +1,9 @@
 ---
-name: claude-profiles
-description: How the Claude Profiles plugin picks which Claude Code account (profile) a thread runs on, and the `bb claude-profiles` commands to add accounts, set project defaults, and switch a thread. Use when the user asks which Claude account a thread or project uses, wants to add or change one, or a thread hits another account's usage limit.
+name: claude-profiles-2
+description: How the Claude Profiles 2 plugin picks which Claude Code account (profile) a thread runs on, and the `bb claude-profiles-2` commands to add accounts, set project defaults, and switch a thread. Use when the user asks which Claude account a thread or project uses, wants to add or change one, or a thread hits another account's usage limit.
 ---
 
-# Claude Profiles
+# Claude Profiles 2
 
 An account is a Claude Code profile with a `CLAUDE_CONFIG_DIR` on each
 machine that runs threads, a secret, or both. The secret is either a
@@ -24,17 +24,17 @@ Changing a default affects only threads started afterwards.
 ## Commands
 
 ```sh
-bb claude-profiles list [--json]
-bb claude-profiles add <label> --config-dir ~/.claude-work   # profile dir
-echo "$TOKEN" | bb claude-profiles add <label> --token-stdin # token (never as an argument)
-echo "$KEY" | bb claude-profiles add <label> --api-key-stdin  # Console API key, likewise
-bb claude-profiles add <label> --id <id> ...                 # update one
-bb claude-profiles check <id|system> [--json]                # live login check, plan, usage
-bb claude-profiles show-usage <id> <on|off>                  # list it in bb's Provider usage card
-bb claude-profiles default <id|system|none> [--project <project-id>]
-bb claude-profiles status [--thread <id>] [--json]
-bb claude-profiles use <id|system> [--thread <id>] [--confirm]
-bb claude-profiles remove <id>
+bb claude-profiles-2 list [--json]
+bb claude-profiles-2 add <label> --config-dir ~/.claude-work   # profile dir
+echo "$TOKEN" | bb claude-profiles-2 add <label> --token-stdin # token (never as an argument)
+echo "$KEY" | bb claude-profiles-2 add <label> --api-key-stdin  # Console API key, likewise
+bb claude-profiles-2 add <label> --id <id> ...                 # update one
+bb claude-profiles-2 check <id|system> [--json]                # live login check, plan, usage
+bb claude-profiles-2 show-usage <id> <on|off>                  # list it in bb's Provider usage card
+bb claude-profiles-2 default <id|system|none> [--project <project-id>]
+bb claude-profiles-2 status [--thread <id>] [--json]
+bb claude-profiles-2 use <id|system> [--thread <id>] [--confirm]
+bb claude-profiles-2 remove <id>
 ```
 
 To log a config dir in, the user runs `CLAUDE_CONFIG_DIR=<dir> claude` and

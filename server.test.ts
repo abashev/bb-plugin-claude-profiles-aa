@@ -29,7 +29,7 @@ function setup() {
   const login: { current: LoginStatus } = { current: OK_LOGIN };
   const hosts: { id: string; name: string; status?: string; type?: string }[] = [{ id: "host_a", name: "laptop" }];
   const { bb, harness } = createFakePluginHost({
-    pluginId: "claude-profiles",
+    pluginId: "claude-profiles-2",
     experimental_callHostRpc: ({ method, input }) => {
       hostCalls.push({ method, input });
       if (method === "describe") return { homeDir: "/home/me", defaultConfigDir: "/home/me/.claude" };

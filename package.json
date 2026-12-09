@@ -1,5 +1,5 @@
 {
-  "name": "bb-plugin-claude-profiles",
+  "name": "bb-plugin-claude-profiles-2",
   "version": "0.5.0",
   "type": "module",
   "engines": {
@@ -7,7 +7,7 @@
     "bbPluginSdk": ">=0.6.94"
   },
   "bb": {
-    "name": "Claude Profiles",
+    "name": "Claude Profiles 2",
     "description": "Use several Claude Code accounts: a default per project, an override per thread.",
     "branding": {
       "icon": "./icons/accounts.svg",
@@ -66,7 +66,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/YasserRabee/bb-plugins.git",
-    "directory": "plugins/claude-profiles"
+    "url": "https://github.com/abashev/bb-plugins.git",
+    "directory": "plugins/claude-profiles-2"
   }
 }
