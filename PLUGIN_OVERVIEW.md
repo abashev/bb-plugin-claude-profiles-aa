@@ -1,6 +1,15 @@
 Run Claude Code threads on different Claude accounts: a work account for one
 project, a personal one for another, and a switch per thread when you need it.
 
+## A fork of Claude Profiles
+
+Claude Profiles [AA] continues Yasser Rabee's [Claude Profiles](https://github.com/YasserRabee/bb-plugins/tree/master/plugins/claude-profiles) 0.4.1. What differs:
+
+- Accounts in bb's Provider usage card, and plan and usage on macOS, where Claude Code keeps logins in the Keychain.
+- Hidden helper threads, such as Auto Title [AA]'s title checks, run on their thread's account.
+- Settings, account dialogs and pickers built on bb's own settings components.
+- Its own id, `claude-profiles-aa`. Don't run it with Claude Profiles: both set every thread's account.
+
 ## What you get
 
 - **Settings → Plugins → Claude Profiles [AA]**: add accounts in a dialog as a

@@ -1,4 +1,28 @@
-# bb-plugin-claude-profiles-aa
+# Claude Profiles [AA] for bb
+
+A fork of Yasser Rabee's [Claude Profiles](https://github.com/YasserRabee/bb-plugins/tree/master/plugins/claude-profiles)
+(MIT), continued from 0.4.1. See [How this fork differs](#how-this-fork-differs).
+
+```
+bb plugin install git:https://github.com/abashev/bb-plugin-claude-profiles-aa.git@^0.7.0
+```
+
+Or install **Claude Profiles [AA]** from bb's plugin store.
+
+## How this fork differs
+
+- **Provider usage card.** Each account shows in bb's Provider usage card, once
+  per machine, with its plan and 5h, weekly and per-model weekly limits.
+- **macOS Keychain.** On macOS Claude Code keeps a config folder's login in the
+  Keychain; the plugin reads it there, so login checks, plan and usage work.
+- **Helper threads.** A hidden helper thread another plugin starts for a thread
+  (Auto Title [AA]'s title check, for one) runs on that thread's account.
+- **bb's settings components.** Accounts and defaults are bb settings cards,
+  and adding or editing an account opens a bb dialog.
+- **Its own id.** Plugin id `claude-profiles-aa`. Do not enable it together with
+  Claude Profiles; see [Moving from claude-profiles](#moving-from-claude-profiles-or-claude-accounts).
+
+## How it works
 
 Use several Claude Code accounts in bb: a default account per project, and a
 per-thread override. Each Claude Code command a thread runs gets its

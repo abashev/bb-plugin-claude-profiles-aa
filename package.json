@@ -1,6 +1,12 @@
 {
   "name": "bb-plugin-claude-profiles-aa",
   "version": "0.7.0",
+  "keywords": [
+    "bb-plugin",
+    "claude-code",
+    "accounts",
+    "usage-limits"
+  ],
   "type": "module",
   "engines": {
     "bb": ">=0.51.0",
@@ -71,7 +77,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/abashev/bb-plugins.git",
-    "directory": "plugins/claude-profiles-aa"
+    "url": "git+https://github.com/abashev/bb-plugin-claude-profiles-aa.git"
   }
 }
