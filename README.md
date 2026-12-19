@@ -22,6 +22,8 @@ Or install **Claude Profiles [AA]** from bb's plugin store.
 - **Its own id.** Plugin id `claude-profiles-aa`. Do not enable it together with
   Claude Profiles; see [Moving from claude-profiles](#moving-from-claude-profiles-or-claude-accounts).
 
+![Claude Profiles [AA] settings: accounts with login check and usage per machine, and default accounts for all projects and per project](docs/settings.png)
+
 ## How it works
 
 Use several Claude Code accounts in bb: a default account per project, and a

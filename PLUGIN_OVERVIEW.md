@@ -28,6 +28,8 @@ Claude Profiles [AA] continues Yasser Rabee's [Claude Profiles](https://github.c
 - **Thread Info**: shows each thread's account and where it came from.
 - `bb claude-profiles-aa` commands for the same things.
 
+![Claude Profiles [AA] settings: accounts with login check and usage per machine, and default accounts for all projects and per project](https://raw.githubusercontent.com/abashev/bb-plugin-claude-profiles-aa/main/docs/settings.png)
+
 ## How it works
 
 Each thread is pinned to an account on its first run, and hidden helper
