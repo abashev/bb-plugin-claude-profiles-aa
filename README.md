@@ -4,13 +4,15 @@ A fork of Yasser Rabee's [Claude Profiles](https://github.com/YasserRabee/bb-plu
 (MIT), continued from 0.4.1. See [How this fork differs](#how-this-fork-differs).
 
 ```
-bb plugin install git:https://github.com/abashev/bb-plugin-claude-profiles-aa.git@^0.7.0
+bb plugin install git:https://github.com/abashev/bb-plugin-claude-profiles-aa.git@^0.8.0
 ```
 
 Or install **Claude Profiles [AA]** from bb's plugin store.
 
 ## How this fork differs
 
+- **Sidebar icon colors.** Give each account its own color for the Claude
+  logo beside thread titles.
 - **Provider usage card.** Each account shows in bb's Provider usage card, once
   per machine, with its plan and 5h, weekly and per-model weekly limits.
 - **macOS Keychain.** On macOS Claude Code keeps a config folder's login in the
@@ -32,6 +34,21 @@ account's `CLAUDE_CONFIG_DIR` (and, for accounts with a `claude setup-token`
 token or a Console API key, a wrapper as `BB_CLAUDE_CODE_EXECUTABLE` that
 exports `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`) through
 `bb.providers.experimental_contributeEnv("claude-code", …)`.
+
+## Sidebar icon colors
+
+![Example threads with red, purple, and default Claude icons](docs/sidebar.png)
+
+In Settings → Plugins → Claude Profiles [AA], add or edit an account, pick one
+of six colors under **Sidebar icon color** and save. Choose **Default** to restore Claude's own
+color. In the sidebar, keep Organize → Rows → Provider icons enabled.
+
+The color follows the account pinned to each thread. Switching accounts
+updates the icon. Changing a project default leaves existing pins alone.
+Machine login and threads without a pin keep the original color.
+
+This uses a content script to style the logo in bb's bundled thread list.
+Custom lists or changes to bb's row markup may leave the logo unchanged.
 
 ## Live login check, plan and usage
 
@@ -115,6 +132,7 @@ then delete that folder if it is still there.
   "82% of 5h · resets 14:00" label. Pure, so the app imports it too.
 - `usage-source.ts`: bb's `provider-usage.v1` contract and how a check
   becomes a Provider usage measurement.
+- `sidebar-icons.ts`: the color palette and CSS for visible Claude threads.
 - `app.tsx`: the Settings section, the thread menu's "Claude account" submenu
   with its consent dialog, the Thread Info row, and the new-thread composer
   picker.

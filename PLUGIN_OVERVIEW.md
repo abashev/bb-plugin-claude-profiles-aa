@@ -1,5 +1,14 @@
-Run Claude Code threads on different Claude accounts: a work account for one
-project, a personal one for another, and a switch per thread when you need it.
+Give your work account a purple Claude icon and your personal account a red
+one. You can see which account a thread uses before you open it.
+
+## Sidebar icon colors
+
+Edit an account in **Settings → Plugins → Claude Profiles [AA]** and choose
+one of six colors under **Sidebar icon color**. Switch accounts on a thread
+and its icon changes color. Changing the project default leaves existing
+threads alone. Choose **Default** to restore Claude's original color.
+
+Keep **Organize → Rows → Provider icons** enabled in the sidebar.
 
 ## A fork of Claude Profiles
 
@@ -27,8 +36,6 @@ Claude Profiles [AA] continues Yasser Rabee's [Claude Profiles](https://github.c
   so it continues where it left off.
 - **Thread Info**: shows each thread's account and where it came from.
 - `bb claude-profiles-aa` commands for the same things.
-
-![Claude Profiles [AA] settings: accounts with login check and usage per machine, and default accounts for all projects and per project](https://raw.githubusercontent.com/abashev/bb-plugin-claude-profiles-aa/main/docs/settings.png)
 
 ## How it works
 

@@ -24,6 +24,11 @@ switches it:
 
 Changing a default affects only threads started afterwards.
 
+To color the Claude logo in bb's bundled thread list, edit an account in
+Settings → Plugins → Claude Profiles [AA] and pick a Sidebar icon color.
+Default restores Claude's own color. The sidebar must show provider icons.
+Colors follow pinned accounts and have no effect on account selection.
+
 ## Commands
 
 ```sh

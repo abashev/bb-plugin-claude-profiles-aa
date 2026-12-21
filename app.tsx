@@ -2,11 +2,13 @@
 // a "Claude account" thread menu with a consent dialog for started threads,
 // a Thread Info row, and an account picker in the new-thread composer. All
 // read over RPC and refetch on the server's "claude-profiles-aa-changed" signal.
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
   definePluginApp,
   experimental_DetailRow as DetailRow,
+  experimental_ProviderIcon as ProviderIcon,
+  experimental_useProviders as useProviders,
   experimental_THREAD_ACTION_GROUPS,
   experimental_THREAD_INFO_ROW_GROUPS,
   useComposer,
@@ -18,6 +20,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
 import type { Profile, ThreadChoice } from "./resolve";
+import { ICON_COLORS, iconTints, sidebarIconCss, type IconColor } from "./sidebar-icons";
 import { usageLine, type LoginStatus } from "./usage";
 import { Button } from "@/components/ui/button";
 import {
@@ -124,11 +127,20 @@ function useAccounts() {
 function useThreadChoices(threadIds: readonly string[]) {
   const rpc = useRpc<typeof rpcContract>();
   const [choices, setChoices] = useState<Record<string, ThreadChoice>>({});
+  const request = useRef(0);
   const key = threadIds.join(",");
   const refetch = useCallback(() => {
-    if (key === "") return;
-    rpc.call("accounts_threads", { threadIds: key.split(",") }).then(
-      (result) => setChoices(result.threads),
+    // Scrolling and account switches can overtake an earlier request.
+    const current = ++request.current;
+    const ids = key ? key.split(",") : [];
+    const batches = [];
+    for (let i = 0; i < ids.length; i += 200) {
+      batches.push(rpc.call("accounts_threads", { threadIds: ids.slice(i, i + 200) }));
+    }
+    Promise.all(batches).then(
+      (results) => {
+        if (current === request.current) setChoices(Object.assign({}, ...results.map((r) => r.threads)));
+      },
       () => undefined,
     );
   }, [rpc, key]);
@@ -275,9 +287,33 @@ function SwitchConsentDialog() {
 
 // ---- Thread menu and Info row ----------------------------------------------
 
+// The action hook already receives all visible sidebar rows. The content
+// script owns the stylesheet so disabling the plugin restores bb's colors.
+let iconStyle: HTMLStyleElement | null = null;
+let iconCss = "";
+function mountIconColors() {
+  const style = document.createElement("style");
+  style.textContent = iconCss;
+  document.head.append(style);
+  iconStyle = style;
+  return () => {
+    style.remove();
+    iconStyle = null;
+  };
+}
+
 function useThreadActionData({ threadIds }: PluginThreadActionDataInput) {
   const { rpc, accounts } = useAccounts();
   const choices = useThreadChoices(threadIds);
+  const css = useMemo(() => sidebarIconCss(accounts?.profiles ?? [], choices), [accounts, choices]);
+  useEffect(() => {
+    iconCss = css;
+    if (iconStyle) iconStyle.textContent = css;
+    return () => {
+      iconCss = "";
+      if (iconStyle) iconStyle.textContent = "";
+    };
+  }, [css]);
   return { rpc, accounts, choices };
 }
 
@@ -380,9 +416,44 @@ function HostCheckItem({ check, loginCommand }: { check: HostCheck; loginCommand
   );
 }
 
+function IconColorPicker({ value, onChange }: { value: IconColor | null; onChange: (color: IconColor | null) => void }) {
+  const claude = useProviders().providers.find((provider) => provider.id === "claude-code");
+  return (
+    <fieldset className="flex flex-wrap items-center justify-between gap-2">
+      <legend className="float-left text-sm">Sidebar icon color</legend>
+      <div className="flex gap-1">
+        {[null, ...ICON_COLORS].map((color) => {
+          const label = color ? color[0].toUpperCase() + color.slice(1) : "Default";
+          const iconTint = color ? iconTints[color] : claude?.strings?.iconTint;
+          return (
+            <label key={label} title={label} className="cursor-pointer">
+              <input
+                type="radio"
+                name="icon-color"
+                aria-label={label}
+                className="peer sr-only"
+                checked={value === color}
+                onChange={() => onChange(color)}
+              />
+              <span className="flex size-8 items-center justify-center rounded-md hover:bg-state-hover peer-checked:bg-state-active peer-checked:ring-1 peer-checked:ring-foreground peer-focus-visible:outline peer-focus-visible:outline-offset-2">
+                {claude ? (
+                  <ProviderIcon providerKind="agent" provider={{ ...claude, strings: { iconTint } }} className="size-5" />
+                ) : (
+                  <span className="size-4 rounded-full bg-current" style={{ color: iconTint?.light }} />
+                )}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 function ProfileForm({ initial, onDone }: { initial: Profile | null; onDone: () => void }) {
   const rpc = useRpc<typeof rpcContract>();
   const [label, setLabel] = useState(initial?.label ?? "");
+  const [iconColor, setIconColor] = useState<IconColor | null>(initial?.iconColor ?? null);
   const [configDir, setConfigDir] = useState(initial?.configDir ?? "");
   const [token, setToken] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -399,6 +470,7 @@ function ProfileForm({ initial, onDone }: { initial: Profile | null; onDone: () 
       await rpc.call("accounts_save", {
         ...(initial ? { id: initial.id } : {}),
         label,
+        iconColor,
         configDir: configDir.trim() === "" ? null : configDir.trim(),
         ...(token.trim() !== "" ? { token: token.trim() } : clearToken ? { token: null } : {}),
         ...(apiKey.trim() !== "" ? { apiKey: apiKey.trim() } : {}),
@@ -422,6 +494,7 @@ function ProfileForm({ initial, onDone }: { initial: Profile | null; onDone: () 
       <Field id="cp-label" label="Name">
         <Input id="cp-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Work" required />
       </Field>
+      <IconColorPicker value={iconColor} onChange={setIconColor} />
       <Field
         id="cp-config-dir"
         label="Config folder (CLAUDE_CONFIG_DIR)"
@@ -485,7 +558,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
 function ProfileDialog({ editing, onClose }: { editing: Profile | "new" | null; onClose: () => void }) {
   return (
     <Dialog open={editing !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         {editing !== null ? (
           <ProfileForm
             key={editing === "new" ? "new" : editing.id}
@@ -667,6 +740,7 @@ function SettingsSection() {
 }
 
 export default definePluginApp((app) => {
+  app.contentScripts.register({ id: "sidebar-icon-colors", mount: mountIconColors });
   // bb heads the plugin's settings with "Configuration" itself.
   app.slots.settingsSection({ id: "accounts", component: SettingsSection });
   app.slots.experimental_appOverlay({ id: "switch-consent", component: SwitchConsentDialog });

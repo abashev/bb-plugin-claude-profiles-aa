@@ -1,6 +1,7 @@
 // Pure pieces shared by server.ts, host.ts, and app.tsx: the profile shapes and
 // the rule for which account a thread runs on. No bb or Node imports here.
 import { z } from "zod";
+import { ICON_COLORS } from "./sidebar-icons.ts";
 
 /** The machine's own Claude login: bb's behavior with no plugin. */
 export const SYSTEM_PROFILE = "system";
@@ -9,9 +10,12 @@ export const profileIdSchema = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]{0,39}$/, "lowercase letters, digits and -");
 
+export const iconColorSchema = z.enum(ICON_COLORS);
+
 export const profileSchema = z.object({
   id: profileIdSchema,
   label: z.string().trim().min(1).max(60),
+  iconColor: iconColorSchema.optional(),
   // A path on the thread's machine (`~/` allowed). Null: the machine's
   // default config dir.
   configDir: z.string().trim().min(1).max(500).nullable(),

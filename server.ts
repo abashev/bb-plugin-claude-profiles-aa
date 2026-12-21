@@ -32,6 +32,7 @@ import {
 import {
   SYSTEM_PROFILE,
   expandHome,
+  iconColorSchema,
   initialChoice,
   normalizeApiKey,
   normalizeToken,
@@ -92,6 +93,8 @@ export const rpcContract = defineRpcContract({
       apiKey: z.string().trim().min(1).max(4096).nullable().optional(),
       // Omit to keep the current choice.
       showUsage: z.boolean().optional(),
+      // Omit to keep the current color, null restores the provider's tint.
+      iconColor: iconColorSchema.nullable().optional(),
     }),
     output: profileSchema,
   },
@@ -377,6 +380,7 @@ export default async function plugin(bb: BbPluginApi) {
     else if (secret !== undefined) await kv.set(`token:${id}`, secret);
     const apiKey = secret === undefined ? existing?.apiKey === true && hasToken : typeof input.apiKey === "string";
     const showUsage = input.showUsage ?? existing?.showUsage;
+    const iconColor = input.iconColor === undefined ? existing?.iconColor : input.iconColor;
     const profile: Profile = {
       id,
       label: input.label,
@@ -384,6 +388,7 @@ export default async function plugin(bb: BbPluginApi) {
       hasToken,
       ...(apiKey ? { apiKey: true } : {}),
       ...(showUsage !== undefined ? { showUsage } : {}),
+      ...(iconColor ? { iconColor } : {}),
     };
     await kv.set("profiles", [...profiles.filter((p) => p.id !== id), profile]);
     changed();

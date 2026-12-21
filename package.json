@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-claude-profiles-aa",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "keywords": [
     "bb-plugin",
     "claude-code",
@@ -14,7 +14,7 @@
   },
   "bb": {
     "name": "Claude Profiles [AA]",
-    "description": "Use several Claude Code accounts: a default per project, an override per thread.",
+    "description": "Set a default Claude Code account per project, switch accounts per thread, and tell them apart by icon color in the sidebar.",
     "branding": {
       "icon": "./icons/accounts.svg",
       "experimental_icons": {
@@ -65,9 +65,13 @@
     "typescript": "^5.7.0",
     "vaul": "^1.1.2"
   },
-  "description": "Use several Claude Code accounts: a default per project, an override per thread.",
+  "description": "Set a default Claude Code account per project, switch accounts per thread, and tell them apart by icon color in the sidebar.",
   "bbMarketplace": {
-    "category": "agents-and-providers"
+    "category": "agents-and-providers",
+    "screenshots": [
+      "./docs/settings.png",
+      "./docs/sidebar.png"
+    ]
   },
   "scripts": {
     "build": "bb plugin build",

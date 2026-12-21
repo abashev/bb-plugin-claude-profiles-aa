@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createFakePluginHost, makeThreadResponse } from "@get-bb/plugin-sdk/testing";
 import plugin from "./server.ts";
+import { sidebarIconCss } from "./sidebar-icons.ts";
 import type { LoginStatus } from "./usage.ts";
 
 const OK_LOGIN: LoginStatus = {
@@ -184,6 +185,38 @@ test("token profiles use a wrapper and never expose the token", async () => {
   await t.rpc("accounts_remove", { id: "ci-bot" });
   // A removed profile fails loudly instead of using another login.
   assert.match(String((await t.env("t1"))[0]?.value), /missing-profile/);
+  await t.harness.lifecycle.dispose();
+});
+
+test("sidebar colors follow pinned accounts and reset to the provider tint", async () => {
+  const t = setup();
+  await plugin(t.bb);
+  const work = { id: "work", label: "Work", configDir: "~/.claude-work" };
+  await t.rpc("accounts_save", work);
+  await t.rpc("accounts_save", { label: "Home", configDir: "/abs/home", iconColor: "purple" });
+  const css = async () => {
+    const { profiles } = await t.rpc("accounts_list", null);
+    const { threads } = await t.rpc("accounts_threads", { threadIds: ["t1", "t2", "new"] });
+    return sidebarIconCss(profiles, threads);
+  };
+  t.threads.set("t1", { projectId: "proj_1", sourceThreadId: null });
+  t.threads.set("t2", { projectId: "proj_1", sourceThreadId: null });
+  await t.rpc("accounts_set_default", { projectId: "proj_1", profileId: "work" });
+  await t.env("t1");
+  assert.equal(await css(), "");
+  await t.rpc("accounts_save", { ...work, iconColor: "red" });
+  await t.rpc("accounts_set_default", { projectId: "proj_1", profileId: "home" });
+  await t.env("t2");
+  assert.equal((await t.rpc("accounts_save", work)).iconColor, "red");
+  await assert.rejects(t.rpc("accounts_save", { ...work, iconColor: "red; } * { color: red" }));
+  const both = await css();
+  assert.match(both, /"t1".*"claude-code".*#dc2626/);
+  assert.match(both, /"t2".*"claude-code".*#9333ea/);
+  assert.doesNotMatch(both, /"new"/);
+  await t.rpc("accounts_switch", { threadId: "t2", profileId: "work", confirm: false });
+  assert.match(await css(), /"t2".*#dc2626/);
+  await t.rpc("accounts_save", { ...work, iconColor: null });
+  assert.equal(await css(), "");
   await t.harness.lifecycle.dispose();
 });
 
