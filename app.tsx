@@ -139,7 +139,14 @@ function useThreadChoices(threadIds: readonly string[]) {
     }
     Promise.all(batches).then(
       (results) => {
-        if (current === request.current) setChoices(Object.assign({}, ...results.map((r) => r.threads)));
+        if (current !== request.current) return;
+        // Keep threads that left the screen, so their icons are already tinted
+        // when a sidebar space or scroll brings them back.
+        setChoices((known) => {
+          const next = { ...known };
+          for (const id of ids) delete next[id];
+          return Object.assign(next, ...results.map((r) => r.threads));
+        });
       },
       () => undefined,
     );
